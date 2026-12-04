@@ -172,17 +172,17 @@ footer{color:var(--dim);font-size:.9rem;border-top:1px solid var(--line);padding
   <p class="tag">PART B · AS A TEAM · 8 MIN</p>
   <h2>Compare your results</h2>
   <ol class="steps">
-    <li>Each person enters their acceleration a and their planet mass M. Your r, T, v, and a should all be different. Your M values should come out close.</li>
-    <li>Press <b>Compare</b>. Any M more than 5% from the team median (the middle value) gets flagged. That person reworks the calculation with a teammate checking each step.</li>
+    <li>Check that everyone's screen shows the same <b>planet ID</b>. Then each person enters their acceleration a and their planet mass M. Your r, T, v, and a should all be different. Your M values should come out close.</li>
+    <li>Press <b>Check</b>. Each M gets a ✓ if it is within 5% of the planet's real mass, or ✗ if it isn't. Anyone with a ✗ reworks the calculation with a teammate checking each step.</li>
     <li>Look at the two graphs together. How does the pull change as the distance gets bigger? Which graph is a straight line?</li>
-    <li>When every M is within 5%, the page gives your team's average planet mass. Use it for Part C.</li>
+    <li>When every M has a ✓, the page gives your team's average planet mass. Use it for Part C.</li>
   </ol>
   <div class="panel">
     <div class="tbl"><table>
       <thead><tr><th>Sat</th><th>Orbit radius r</th><th>Acceleration a (m/s²)</th><th>Planet mass M (kg)</th><th>M check</th></tr></thead>
       <tbody id="tblB"></tbody>
     </table></div>
-    <div class="row"><button id="avgB">Compare</button></div>
+    <div class="row"><button id="avgB">Check</button></div>
     <p class="fb" id="fbB" aria-live="polite"></p>
     <div class="graphs">
       <figure><figcaption>Acceleration vs distance</figcaption><canvas class="g" id="gR" aria-label="Graph of acceleration versus orbit radius for your team's satellites"></canvas></figure>
@@ -259,17 +259,24 @@ let P=null, team=4, mine=0;
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const sig3=x=>Number(x.toPrecision(3));
+function planetId(c){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let x=hash(c+'|PID'),o='';for(let i=0;i<3;i++){o+=A[x%A.length];x=Math.floor(x/A.length)}return o}
+const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function build(code){
-  const r=rng(hash(code.trim().toUpperCase()));
+  const r=rng(hash(normCode(code)));
   const M=sig3(Math.pow(10,24.5+0.6*r()));
   const R=Math.cbrt(3*M/(4*Math.PI*5500));
   const mk=base=>base.map(k=>{const rr=sig3(k*(1+0.08*(r()-0.5))*R/1e6)*1e6;return{r:rr,T:2*Math.PI*Math.sqrt(rr**3/(G*M)),ph:r()*2*Math.PI,v:Math.sqrt(G*M/rr)}});
   const sats=mk([1.6,2.3,3.1,4.0]), targ=mk([1.9,2.7,3.5,4.4]);
-  return{code:code.trim().toUpperCase(),M,R,sats,targ,warp:sats[0].T/7};
+  return{code:normCode(code),M,R,sats,targ,warp:sats[0].T/7,pid:planetId(normCode(code))};
 }
 const fmt=(x,d=3)=>{const e=Math.floor(Math.log10(Math.abs(x)));const m=x/10**e;return `${m.toFixed(d-1)} × 10<sup>${e}</sup>`};
 const fmtM=r=>`${(r/1e6).toFixed(r<1e7?2:1)} × 10<sup>6</sup> m`;
-function parseNum(s){s=s.trim().replace(/,/g,'').replace(/\s+/g,'').replace(/−/g,'-');s=s.replace(/[x×X*]10\^?\(?(-?\d+)\)?/,'e$1');return Number(s)}
+function parseNum(s){
+  const SUPD={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'};
+  s=String(s||'').trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g,m=>'^'+m.split('').map(c=>SUPD[c]).join(''));
+  s=s.replace(/(kg|m\/s²|m\/s\^?2|m\/s|m|s|n)\s*$/i,'').replace(/,/g,'').replace(/\s+/g,'').replace(/[−–]/g,'-');
+  s=s.replace(/(?:[x×X*·]|\*\*)?10(?:\^|\*\*)\(?(-?\d+)\)?$/,'e$1').replace(/[x×X*·]10(-?\d+)$/,'e$1');
+  return s===''?NaN:Number(s)}
 
 /* ---------- canvas helpers ---------- */
 function fit(cv){const d=devicePixelRatio||1,w=cv.clientWidth;if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(w*d)}const c=cv.getContext('2d');c.setTransform(cv.width/500,0,0,cv.height/500,0,0);return c}
@@ -364,14 +371,13 @@ document.getElementById('avgB').onclick=()=>{
     drawGraphs({pr,pinv,k,xe1:expOf(Math.max(...pr.map(p=>p[0]))),xe2:expOf(Math.max(...pinv.map(p=>p[0])))});
     fg.innerHTML=pr.length<team?`${pr.length} of ${team} points plotted. Enter every a to see the full pattern.`:`The dashed line is the best fit through the origin. Its slope is about <b>${fmt(k)}</b> m³/s².`;
   } else {drawGraphs(null);fg.textContent='Enter at least two accelerations to see the graphs.'}
-  // mass consensus
-  if(vals.some(v=>!isFinite(v)||v<=0)){fb.textContent='Every teammate needs to enter a planet mass.';rows.forEach(r=>r.querySelector('.dev').textContent='—');return}
-  const srt=[...vals].sort((a,b)=>a-b),n=srt.length,med=n%2?srt[(n-1)/2]:(srt[n/2-1]+srt[n/2])/2;let out=0;
-  const devs=vals.map(v=>(v-med)/med*100);
-  rows.forEach((r,i)=>{const d=devs[i];if(Math.abs(d)>5)out++;r.querySelector('.dev').textContent=`${d>=0?'+':''}${d.toFixed(1)}%${Math.abs(d)>5?'  ✗ recheck':'  ✓'}`});
-  if(out){fb.innerHTML=`${out} value${out>1?'s are':' is'} more than 5% from the team median. Recheck ${out>1?'them':'it'} together before you launch.`;return}
-  const avg=vals.reduce((a,b)=>a+b)/n;
-  fb.innerHTML=`Every value is within 5%. Team planet mass: <b>${fmt(avg)} kg</b>. Use this in Part C.`;
+  // mass check against the planet's real mass
+  if(vals.some(v=>!isFinite(v)||v<=0)){fb.textContent='Every teammate needs to enter a planet mass. Type it like 4.18e24 or 4.18 x 10^24.';rows.forEach((r,i)=>r.querySelector('.dev').textContent=isFinite(vals[i])&&vals[i]>0?'—':'can\'t read this');return}
+  let out=0;
+  rows.forEach((r,i)=>{const ok=Math.abs(vals[i]-P.M)/P.M<=0.05;if(!ok)out++;r.querySelector('.dev').textContent=ok?'✓':'✗ recheck'});
+  if(out){fb.innerHTML=`${out} value${out>1?'s need':' needs'} another look. Recheck with a teammate before you launch.`;return}
+  const avg=vals.reduce((a,b)=>a+b)/vals.length;
+  fb.innerHTML=`Every mass checks out. Team planet mass: <b>${fmt(avg)} kg</b>. Use this in Part C.`;
 };
 
 /* ---------- Part C ---------- */
@@ -472,11 +478,11 @@ function setTeam(){team=+document.getElementById('size').value;const sel=documen
 document.getElementById('size').onchange=setTeam;
 document.getElementById('start').onclick=()=>{
   const code=document.getElementById('code').value;const fb=document.getElementById('setup-fb');
-  if(code.trim().length<3){fb.textContent='Enter the team code from your teacher (at least 3 letters).';return}
+  if(normCode(code).length<3){fb.textContent='Enter the team code from your teacher (at least 3 letters).';return}
   setTeam();P=build(code);mine=document.getElementById('mine').selectedIndex;
-  fb.textContent=`Mission ${P.code} loaded for satellite ${LET[mine]}.`;
+  fb.innerHTML=`Mission ${P.code} loaded for satellite ${LET[mine]}. Planet ID: <b style="color:var(--orange);font-size:1.15em">${P.pid}</b>. Everyone on your team must see the same planet ID. If yours is different, someone typed the code differently.`;
   document.getElementById('mission').classList.remove('hidden');
-  const s=P.sats[mine];document.getElementById('mineA').innerHTML=`Your satellite: <b>${LET[mine]}</b><br>Orbit radius r = <b>${fmtM(s.r)}</b>`;
+  const s=P.sats[mine];document.getElementById('mineA').innerHTML=`Planet ID: <b>${P.pid}</b><br>Your satellite: <b>${LET[mine]}</b><br>Orbit radius r = <b>${fmtM(s.r)}</b>`;
   tA=0;marks=[];renderLog();playA=false;document.getElementById('playA').textContent='Play';
   drawA();buildB();buildC();
 };
