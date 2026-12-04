@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5.2.2 Lab: Mystery Planet | Orbit Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:ital,wght@0,400;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --space:#070d1c; --deep:#0c1630; --panel:#111d3a; --line:#26365e;
+  --moon:#ecebe6; --text:#d9dee9; --dim:#9aa6bd;
+  --blue:#4a8ae0; --blue-deep:#2a5fb0; --orange:#f2a23a;
+  --display:"Black Ops One","Impact","Arial Black",sans-serif;
+  --body:"Barlow","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --cond:"Barlow Semi Condensed","Arial Narrow","Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--space);color:var(--text);font:400 1.04rem/1.6 var(--body);padding-bottom:env(safe-area-inset-bottom,0px);
+  background-image:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 9%,#fff6 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 38% 62%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 88% 44%,#fff7 50%,transparent 51%);background-size:420px 420px;background-attachment:fixed}
+a{color:#8fb8f0}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.1rem}
+.hero{padding:2.6rem 0 1.4rem}
+.series{font:600 .92rem/1.2 var(--cond);color:var(--dim);letter-spacing:.14em;display:flex;align-items:center;gap:.7rem;margin:0 0 .7rem}
+.series::before,.series::after{content:"";height:2px;width:40px;background:linear-gradient(90deg,transparent,var(--blue))}
+.series::after{background:linear-gradient(90deg,var(--blue),transparent)}
+h1{font-family:var(--display);font-weight:400;color:var(--moon);margin:0;line-height:.95;font-size:clamp(2.3rem,6vw,4.2rem);text-shadow:0 3px 0 #9a9890,0 6px 18px #000a}
+.h1-sub{display:block;font-size:.42em;color:var(--dim);text-shadow:none;margin-top:.5rem;letter-spacing:.05em}
+h2{font-family:var(--display);font-weight:400;color:var(--moon);font-size:clamp(1.45rem,3vw,1.9rem);line-height:1.1;margin:0 0 .6rem}
+h3{font:700 1.06rem/1.3 var(--cond);color:var(--moon);margin:1.2rem 0 .4rem}
+section{border-top:1px solid var(--line);padding:2rem 0 1rem}
+.tag{font:700 .9rem/1 var(--cond);color:var(--orange);margin:0 0 .4rem;letter-spacing:.04em}
+p{margin:.4rem 0 .8rem}
+ol.steps{padding-left:1.3rem}ol.steps li{margin:.35rem 0}
+.panel{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:1rem;margin:1rem 0}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.45rem 0}
+label{font:600 .98rem/1.3 var(--cond);color:var(--moon)}
+input[type=text],select{font:inherit;color:var(--moon);background:#081022;border:1px solid var(--line);border-radius:4px;padding:.45rem .6rem}
+input[type=text]{width:10rem}
+button{font:700 .92rem/1 var(--cond);letter-spacing:.03em;color:var(--moon);background:var(--blue-deep);border:1px solid var(--blue);border-radius:4px;padding:.6rem .9rem;cursor:pointer}
+button:hover{background:var(--blue)}
+button.ghost{background:transparent;border-color:var(--line);color:var(--text)}
+button.go{background:#8a5612;border-color:var(--orange)}
+button.go:hover{background:#a8691a}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:1rem;align-items:start}
+@media (max-width:760px){.sim{grid-template-columns:1fr}}
+canvas{display:block;width:100%;aspect-ratio:1;background:#040914;border-radius:8px;border:1px solid var(--line)}
+.clock{font-family:var(--display);font-size:2rem;color:var(--orange);line-height:1}
+.clock small{display:block;font:600 .85rem var(--cond);color:var(--dim);margin-top:.3rem}
+.readout{font:600 1rem/1.5 var(--cond);color:var(--moon)}
+.readout b{color:var(--orange)}
+.log{list-style:none;padding:0;margin:.4rem 0;max-height:12rem;overflow:auto;font-variant-numeric:tabular-nums}
+.log li{padding:.2rem .4rem;border-bottom:1px solid var(--line)}
+.tbl{overflow-x:auto;margin:.6rem 0}
+table{border-collapse:collapse;width:100%;font-size:.97rem}
+th,td{border:1px solid var(--line);padding:.45rem .5rem;text-align:left;vertical-align:middle}
+th{background:var(--deep);font:700 .93rem/1.3 var(--cond);color:var(--moon)}
+.watch{margin:1rem 0;padding:.65rem 1rem;border-left:3px solid var(--blue);background:#0d1a36;font-style:italic}
+.watch b{font-style:normal;color:var(--moon)}
+.fb{font-weight:600;min-height:1.3em;margin:.5rem 0 0}
+.result{font:600 1rem/1.45 var(--body)}
+.hidden{display:none}
+.key{border:2px dashed var(--orange)}
+.timeline{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0;padding:0;list-style:none}
+.timeline li{font:700 .9rem/1 var(--cond);color:var(--moon);border:1px solid var(--line);border-radius:4px;padding:.5rem .65rem;background:var(--deep)}
+.timeline li b{color:var(--orange);font-weight:700;margin-left:.3rem}
+.graphs{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0 .4rem}
+@media (max-width:700px){.graphs{grid-template-columns:1fr}}
+.graphs figure{margin:0}
+.graphs figcaption{font:700 .95rem/1.3 var(--cond);color:var(--moon);margin:0 0 .35rem}
+canvas.g{aspect-ratio:500/340}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+details.ext{margin:1rem 0;border:1px solid var(--line);border-radius:6px;padding:.5rem .9rem;background:#0a1430}
+details.ext summary{cursor:pointer;font:700 1rem var(--cond);color:var(--moon)}
+footer{color:var(--dim);font-size:.9rem;border-top:1px solid var(--line);padding:1.6rem 0 3rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="series"><span style="color:var(--blue)">★</span> PHYSICS: FROM EARTH TO THE MOON AND BEYOND <span style="color:var(--blue)">★</span></p>
+  <h1>Mystery Planet<span class="h1-sub">5.2.2 Lab · Gravitation and orbits · teams of 3 or 4 · 50 minutes</span></h1>
+</header>
+
+<section>
+  <p class="tag">MISSION BRIEF</p>
+  <h2>Weigh a planet you can't touch</h2>
+  <p>Your team has found an unknown planet with satellites already circling it. Nobody knows the planet's mass. Each of you will track a different satellite and use its orbit to calculate the planet's mass. Then your team will use that mass to launch a new satellite constellation. Every satellite has to reach a stable orbit for the mission to succeed.</p>
+  <p>Along the way, your team's data will show how gravity changes with distance.</p>
+  <p>You can't do this alone. You each measure different numbers, you check each other's work, and every launch speed depends on the mass your team agrees on.</p>
+  <ul class="timeline" aria-label="Lab timeline">
+    <li>Setup<b>5 min</b></li><li>Part A<b>15 min</b></li><li>Part B<b>8 min</b></li><li>Part C<b>15 min</b></li><li>Debrief<b>7 min</b></li>
+  </ul>
+  <h3>Equations you need</h3>
+  <p>v = 2πr / T &nbsp;·&nbsp; a = v² / r &nbsp;·&nbsp; F<sub>g</sub> = F<sub>c</sub> &nbsp;→&nbsp; GMm/r² = mv²/r &nbsp;→&nbsp; M = v²r / G &nbsp;and&nbsp; v = √(GM / r)</p>
+</section>
+
+<section>
+  <p class="tag">SET UP · EVERY DEVICE · 5 MIN</p>
+  <h2>Team setup</h2>
+  <ol class="steps">
+    <li>Your teacher gives your team a <b>team code</b>. Everyone on the team types the same code.</li>
+    <li>Pick your team size. Each person claims one satellite letter. No two people can have the same letter.</li>
+  </ol>
+  <div class="panel">
+    <div class="row">
+      <label for="code">Team code</label><input type="text" id="code" autocomplete="off" placeholder="e.g. ORION">
+      <label for="size">Team size</label><select id="size"><option value="4">4 students</option><option value="3">3 students</option></select>
+      <label for="mine">My satellite</label><select id="mine"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+      <button id="start">Load mission</button>
+    </div>
+    <p class="fb" id="setup-fb" aria-live="polite"></p>
+  </div>
+</section>
+
+<div id="mission" class="hidden">
+
+<section>
+  <p class="tag">PART A · ON YOUR OWN DEVICE · 15 MIN</p>
+  <h2>Track your satellite</h2>
+  <ol class="steps">
+    <li>Find your satellite on the screen. It has an orange ring. Write down its orbit radius r from the readout.</li>
+    <li>Press <b>Play</b>. Each time your satellite crosses the dashed timing line, press <b>Mark time</b>. Mark at least 4 crossings, so you time at least 3 full orbits.</li>
+    <li>Find the period: T = (last mark − first mark) ÷ number of orbits. Convert hours to seconds (× 3600).</li>
+    <li>Calculate the orbital speed v = 2πr / T.</li>
+    <li>Calculate your satellite's centripetal acceleration a = v² / r. Gravity is the only force pulling it toward the center, so this is how hard the planet pulls on each kilogram at your distance.</li>
+    <li>Calculate the planet's mass M = v²r / G. Keep 3 significant figures.</li>
+  </ol>
+  <div class="watch"><b>Watch out:</b> timing one orbit gives a big error from your reaction time. Timing several orbits and dividing spreads that error out.</div>
+  <div class="sim">
+    <canvas id="cvA" aria-label="Simulation: satellites circling a mystery planet, with a dashed timing line pointing right from the planet's center"></canvas>
+    <div class="panel" style="margin:0">
+      <div class="clock" id="clockA">0.00 h<small>mission clock</small></div>
+      <div class="row"><button id="playA">Play</button><button class="ghost" id="resetA">Reset</button></div>
+      <div class="row"><button class="go" id="markA">Mark time</button><button class="ghost" id="clearA">Clear marks</button></div>
+      <p class="readout" id="mineA"></p>
+      <ol class="log" id="logA" aria-label="Marked times"></ol>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="tag">PART B · AS A TEAM · 8 MIN</p>
+  <h2>Compare your results</h2>
+  <ol class="steps">
+    <li>Each person enters their acceleration a and their planet mass M. Your r, T, v, and a should all be different. Your M values should come out close.</li>
+    <li>Press <b>Compare</b>. Any M more than 5% from the team median (the middle value) gets flagged. That person reworks the calculation with a teammate checking each step.</li>
+    <li>Look at the two graphs together. How does the pull change as the distance gets bigger? Which graph is a straight line?</li>
+    <li>When every M is within 5%, the page gives your team's average planet mass. Use it for Part C.</li>
+  </ol>
+  <div class="panel">
+    <div class="tbl"><table>
+      <thead><tr><th>Sat</th><th>Orbit radius r</th><th>Acceleration a (m/s²)</th><th>Planet mass M (kg)</th><th>M check</th></tr></thead>
+      <tbody id="tblB"></tbody>
+    </table></div>
+    <div class="row"><button id="avgB">Compare</button></div>
+    <p class="fb" id="fbB" aria-live="polite"></p>
+    <div class="graphs">
+      <figure><figcaption>Acceleration vs distance</figcaption><canvas class="g" id="gR" aria-label="Graph of acceleration versus orbit radius for your team's satellites"></canvas></figure>
+      <figure><figcaption>Acceleration vs 1 / distance²</figcaption><canvas class="g" id="gInv" aria-label="Graph of acceleration versus one over orbit radius squared for your team's satellites"></canvas></figure>
+    </div>
+    <p class="fb" id="fbG" aria-live="polite"></p>
+  </div>
+  <div class="watch"><b>Watch out:</b> if one point sits far off the pattern, check that person's numbers. A wrong a usually comes from forgetting to square v, or from leaving T in hours.</div>
+</section>
+
+<section>
+  <p class="tag">PART C · ONE SHARED DEVICE · 15 MIN</p>
+  <h2>Launch the constellation</h2>
+  <ol class="steps">
+    <li>Each person gets a new target orbit for their launch, shown in the table. Use the team's planet mass to calculate the speed for a circular orbit at that radius: v = √(GM / r).</li>
+    <li>Before anyone types a speed, a different teammate checks that person's calculation.</li>
+    <li>Enter all speeds in m/s, then launch together. A satellite counts as stable if it stays within 10% of its target radius.</li>
+  </ol>
+  <div class="watch"><b>Watch out:</b> one wrong speed fails the whole constellation. Launches are counted, so check before you launch.</div>
+  <div class="sim">
+    <canvas id="cvC" aria-label="Simulation: new satellites launched at target orbits around the mystery planet"></canvas>
+    <div class="panel" style="margin:0">
+      <div class="tbl" style="margin:0"><table><thead><tr><th>Sat</th><th>Target r</th><th>Speed (m/s)</th></tr></thead><tbody id="tblC"></tbody></table></div>
+      <div class="row"><button class="go" id="launch">Launch</button></div>
+      <p class="readout">Launch attempts: <b id="tries">0</b></p>
+    </div>
+  </div>
+  <div class="result" id="resC" aria-live="polite"></div>
+</section>
+
+<section>
+  <p class="tag">DEBRIEF · IN YOUR LAB NOTEBOOK · 7 MIN</p>
+  <h2>Mission debrief</h2>
+  <ol class="steps">
+    <li>Your a vs 1/r² graph is a straight line through the origin. What does that tell you about how gravity's pull changes with distance? Use it to predict the pull at 2 times and 3 times your satellite's radius.</li>
+    <li>Your satellites had different radii, periods, and speeds. Why did everyone get about the same planet mass?</li>
+  </ol>
+  <details class="ext"><summary>If you finish early</summary>
+    <ol class="steps">
+      <li>The slope of your a vs 1/r² line equals GM. Divide it by G. What do you get, and why?</li>
+      <li>You never knew any satellite's mass. Explain why you didn't need it.</li>
+      <li>If a launch failed, did that satellite go too fast or too slow? How can you tell from what its orbit did?</li>
+      <li>Calculate T² / r³ for each Part A satellite. What do you notice? Show that it equals 4π² / GM.</li>
+    </ol>
+  </details>
+</section>
+
+</div>
+
+<section id="keypanel" class="hidden">
+  <div class="panel key">
+    <p class="tag">TEACHER KEY</p>
+    <div class="row"><label for="kcode">Team code</label><input type="text" id="kcode" autocomplete="off"><button id="kgo">Show key</button></div>
+    <div id="kout"></div>
+  </div>
+</section>
+
+<footer>5.2.2 Lab · TEKS P.5H · The planet, satellites, and orbits in this lab are made up, but they follow real gravitation.</footer>
+</div>
+
+<script>
+const G=6.674e-11, LET=['A','B','C','D'];
+let P=null, team=4, mine=0;
+
+/* ---------- mission generator: same code gives the same planet on every device ---------- */
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const sig3=x=>Number(x.toPrecision(3));
+function build(code){
+  const r=rng(hash(code.trim().toUpperCase()));
+  const M=sig3(Math.pow(10,24.5+0.6*r()));
+  const R=Math.cbrt(3*M/(4*Math.PI*5500));
+  const mk=base=>base.map(k=>{const rr=sig3(k*(1+0.08*(r()-0.5))*R/1e6)*1e6;return{r:rr,T:2*Math.PI*Math.sqrt(rr**3/(G*M)),ph:r()*2*Math.PI,v:Math.sqrt(G*M/rr)}});
+  const sats=mk([1.6,2.3,3.1,4.0]), targ=mk([1.9,2.7,3.5,4.4]);
+  return{code:code.trim().toUpperCase(),M,R,sats,targ,warp:sats[0].T/7};
+}
+const fmt=(x,d=3)=>{const e=Math.floor(Math.log10(Math.abs(x)));const m=x/10**e;return `${m.toFixed(d-1)} × 10<sup>${e}</sup>`};
+const fmtM=r=>`${(r/1e6).toFixed(r<1e7?2:1)} × 10<sup>6</sup> m`;
+function parseNum(s){s=s.trim().replace(/,/g,'').replace(/\s+/g,'').replace(/−/g,'-');s=s.replace(/[x×X*]10\^?\(?(-?\d+)\)?/,'e$1');return Number(s)}
+
+/* ---------- canvas helpers ---------- */
+function fit(cv){const d=devicePixelRatio||1,w=cv.clientWidth;if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(w*d)}const c=cv.getContext('2d');c.setTransform(cv.width/500,0,0,cv.height/500,0,0);return c}
+function shape(c,i,x,y,s,fill){c.beginPath();
+  if(i===0)c.arc(x,y,s,0,7);
+  else if(i===1)c.rect(x-s,y-s,2*s,2*s);
+  else if(i===2){c.moveTo(x,y-s*1.2);c.lineTo(x+s*1.1,y+s*.9);c.lineTo(x-s*1.1,y+s*.9);c.closePath()}
+  else{c.moveTo(x,y-s*1.3);c.lineTo(x+s*1.1,y);c.lineTo(x,y+s*1.3);c.lineTo(x-s*1.1,y);c.closePath()}
+  c.fillStyle=fill;c.fill();c.strokeStyle='#070d1c';c.lineWidth=1.5;c.stroke()}
+function backdrop(c,scale,label){
+  c.fillStyle='#040914';c.fillRect(0,0,500,500);
+  for(let i=0;i<70;i++){c.fillStyle='#ffffff2a';c.fillRect((i*137)%500,(i*251)%500,1.4,1.4)}
+  const g=c.createRadialGradient(240,240,4,250,250,P.R*scale);g.addColorStop(0,'#7a6fb0');g.addColorStop(1,'#3a2f6e');
+  c.beginPath();c.arc(250,250,P.R*scale,0,7);c.fillStyle=g;c.fill();
+  c.font='600 13px "Barlow Semi Condensed",sans-serif';c.fillStyle='#9aa6bd';c.textAlign='center';c.fillText(label,250,250+P.R*scale+16);
+}
+
+/* ---------- Part A ---------- */
+const cvA=document.getElementById('cvA');let tA=0,playA=false,lastF=0,marks=[];
+function scaleA(){return 225/(P.sats[3].r*1.06)}
+function drawA(){
+  const c=fit(cvA),k=scaleA();backdrop(c,k,'Mystery planet');
+  c.setLineDash([6,6]);c.strokeStyle='#ecebe6aa';c.lineWidth=1.5;c.beginPath();c.moveTo(250+P.R*k,250);c.lineTo(495,250);c.stroke();c.setLineDash([]);
+  c.font='600 12px "Barlow Semi Condensed",sans-serif';c.fillStyle='#ecebe6';c.textAlign='right';c.fillText('timing line',492,242);
+  P.sats.slice(0,team).forEach((s,i)=>{c.beginPath();c.arc(250,250,s.r*k,0,7);c.strokeStyle=i===mine?'#f2a23a88':'#26365e';c.lineWidth=i===mine?2:1;c.stroke()});
+  P.sats.slice(0,team).forEach((s,i)=>{
+    const a=s.ph+2*Math.PI*tA/s.T,x=250+s.r*k*Math.cos(a),y=250-s.r*k*Math.sin(a);
+    if(i===mine){c.beginPath();c.arc(x,y,13,0,7);c.strokeStyle='#f2a23a';c.lineWidth=2.5;c.stroke()}
+    shape(c,i,x,y,6,'#ecebe6');
+    c.font='700 13px "Barlow Semi Condensed",sans-serif';c.fillStyle='#ecebe6';c.textAlign='left';c.fillText(LET[i],x+10,y-8);
+  });
+  document.getElementById('clockA').firstChild.textContent=(tA/3600).toFixed(2)+' h';
+}
+function loopA(now){if(!playA)return;const dt=Math.min(.1,(now-lastF)/1000);lastF=now;tA+=dt*P.warp;drawA();requestAnimationFrame(loopA)}
+document.getElementById('playA').onclick=e=>{playA=!playA;e.target.textContent=playA?'Pause':'Play';if(playA){lastF=performance.now();requestAnimationFrame(loopA)}};
+document.getElementById('resetA').onclick=()=>{tA=0;drawA()};
+document.getElementById('markA').onclick=()=>{marks.push(tA);renderLog()};
+document.getElementById('clearA').onclick=()=>{marks=[];renderLog()};
+function renderLog(){document.getElementById('logA').innerHTML=marks.map((m,i)=>`<li>Mark ${i+1}: ${(m/3600).toFixed(2)} h</li>`).join('')}
+
+/* ---------- Part B ---------- */
+function buildB(){
+  const t=document.getElementById('tblB');t.innerHTML='';
+  for(let i=0;i<team;i++)t.insertAdjacentHTML('beforeend',`<tr><td>${LET[i]}</td><td class="num">${fmtM(P.sats[i].r)}</td><td><input type="text" class="ia" style="width:6.5rem" aria-label="Acceleration from satellite ${LET[i]}" placeholder="e.g. 3.21"></td><td><input type="text" class="im" style="width:8rem" aria-label="Planet mass from satellite ${LET[i]}" placeholder="e.g. 6.02e24"></td><td class="dev">—</td></tr>`);
+  document.getElementById('fbB').textContent='';document.getElementById('fbG').textContent='';
+  drawGraphs(null);
+}
+function expOf(x){return Math.floor(Math.log10(x))}
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const supr=n=>String(n).split('').map(ch=>SUP[ch]||ch).join('');
+function nice(max){const raw=max/4,e=10**Math.floor(Math.log10(raw)),f=raw/e,st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;return{step:st,top:Math.ceil(max/st)*st}}
+function graph(cv,pts,xl,yl,xe,ye,mode,k){
+  const d=devicePixelRatio||1,w=cv.clientWidth,h=w*340/500;
+  if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+  const c=cv.getContext('2d');c.setTransform(cv.width/500,0,0,cv.height/340,0,0);
+  c.fillStyle='#040914';c.fillRect(0,0,500,340);
+  const L=58,Rr=482,T=16,B=280;
+  c.strokeStyle='#26365e';c.lineWidth=1;
+  const nx=nice(pts&&pts.length?Math.max(...pts.map(p=>p[0]))*1.08:1),ny=nice(pts&&pts.length?Math.max(...pts.map(p=>p[1]))*1.08:1),xmax=nx.top,ymax=ny.top;
+  const X=x=>L+(Rr-L)*x/xmax,Y=y=>B-(B-T)*y/ymax;
+  c.font='600 15px "Barlow Semi Condensed",sans-serif';c.fillStyle='#9aa6bd';
+  const lab=v=>{const t=+v.toFixed(2);return String(t)};
+  for(let gx=0;gx<=xmax+1e-30;gx+=nx.step){c.beginPath();c.moveTo(X(gx),T);c.lineTo(X(gx),B);c.stroke();if(pts&&pts.length){c.textAlign='center';c.fillText(lab(gx/10**xe),X(gx),B+17)}}
+  for(let gy=0;gy<=ymax+1e-30;gy+=ny.step){c.beginPath();c.moveTo(L,Y(gy));c.lineTo(Rr,Y(gy));c.stroke();if(pts&&pts.length){c.textAlign='right';c.fillText(lab(gy/10**ye),L-6,Y(gy)+5)}}
+  c.strokeStyle='#9aa6bd';c.lineWidth=1.5;c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(Rr,B);c.stroke();
+  c.fillStyle='#ecebe6';c.font='700 16px "Barlow Semi Condensed",sans-serif';c.textAlign='center';
+  c.fillText(xl+(pts&&pts.length&&xe?`  × 10${supr(xe)}`:''),(L+Rr)/2,B+42);
+  c.save();c.translate(18,(T+B)/2);c.rotate(-Math.PI/2);c.fillText(yl,0,0);c.restore();
+  if(!pts||!pts.length){c.fillStyle='#9aa6bd';c.font='600 14px "Barlow Semi Condensed",sans-serif';c.fillText('Your team\'s data appears here',(L+Rr)/2,(T+B)/2);return}
+  if(k){c.setLineDash([6,5]);c.strokeStyle='#4a8ae0';c.lineWidth=2;c.beginPath();
+    if(mode==='line'){c.moveTo(X(0),Y(0));c.lineTo(X(xmax),Y(k*xmax))}
+    else{let first=true;for(let i=1;i<=120;i++){const x=xmax*i/120,y=k/(x*x);if(y>ymax*1.02){first=true;continue}first?c.moveTo(X(x),Y(y)):c.lineTo(X(x),Y(y));first=false}}
+    c.stroke();c.setLineDash([])}
+  pts.forEach((p,i)=>{shape(c,p[2],X(p[0]),Y(p[1]),7,'#f2a23a');c.fillStyle='#ecebe6';c.font='700 15px "Barlow Semi Condensed",sans-serif';c.textAlign='left';c.fillText(LET[p[2]],X(p[0])+9,Y(p[1])-8)});
+}
+let lastG=null;
+function drawGraphs(data){
+  lastG=data;
+  if(!data){graph(document.getElementById('gR'),null,'Orbit radius r (m)','a (m/s²)');graph(document.getElementById('gInv'),null,'1 / r²  (1/m²)','a (m/s²)');return}
+  const {pr,pinv,k,xe1,xe2}=data;
+  graph(document.getElementById('gR'),pr,'Orbit radius r (m)','a (m/s²)',xe1,0,'curve',k);
+  graph(document.getElementById('gInv'),pinv,'1 / r²  (1/m²)','a (m/s²)',xe2,0,'line',k);
+}
+document.getElementById('avgB').onclick=()=>{
+  const rows=[...document.querySelectorAll('#tblB tr')];
+  const as=rows.map(r=>parseNum(r.querySelector('.ia').value)),vals=rows.map(r=>parseNum(r.querySelector('.im').value));
+  const fb=document.getElementById('fbB'),fg=document.getElementById('fbG');
+  // graphs: use whatever a values are entered
+  const pr=[],pinv=[];as.forEach((a,i)=>{if(isFinite(a)&&a>0){const r=P.sats[i].r;pr.push([r,a,i]);pinv.push([1/(r*r),a,i])}});
+  if(pr.length>=2){
+    const k=pinv.reduce((s,p)=>s+p[0]*p[1],0)/pinv.reduce((s,p)=>s+p[0]*p[0],0);
+    drawGraphs({pr,pinv,k,xe1:expOf(Math.max(...pr.map(p=>p[0]))),xe2:expOf(Math.max(...pinv.map(p=>p[0])))});
+    fg.innerHTML=pr.length<team?`${pr.length} of ${team} points plotted. Enter every a to see the full pattern.`:`The dashed line is the best fit through the origin. Its slope is about <b>${fmt(k)}</b> m³/s².`;
+  } else {drawGraphs(null);fg.textContent='Enter at least two accelerations to see the graphs.'}
+  // mass consensus
+  if(vals.some(v=>!isFinite(v)||v<=0)){fb.textContent='Every teammate needs to enter a planet mass.';rows.forEach(r=>r.querySelector('.dev').textContent='—');return}
+  const srt=[...vals].sort((a,b)=>a-b),n=srt.length,med=n%2?srt[(n-1)/2]:(srt[n/2-1]+srt[n/2])/2;let out=0;
+  const devs=vals.map(v=>(v-med)/med*100);
+  rows.forEach((r,i)=>{const d=devs[i];if(Math.abs(d)>5)out++;r.querySelector('.dev').textContent=`${d>=0?'+':''}${d.toFixed(1)}%${Math.abs(d)>5?'  ✗ recheck':'  ✓'}`});
+  if(out){fb.innerHTML=`${out} value${out>1?'s are':' is'} more than 5% from the team median. Recheck ${out>1?'them':'it'} together before you launch.`;return}
+  const avg=vals.reduce((a,b)=>a+b)/n;
+  fb.innerHTML=`Every value is within 5%. Team planet mass: <b>${fmt(avg)} kg</b>. Use this in Part C.`;
+};
+
+/* ---------- Part C ---------- */
+const cvC=document.getElementById('cvC');let tries=0,trajs=null,animC=null;
+function scaleC(){return 225/(P.targ[3].r*1.12)}
+function buildC(){
+  const t=document.getElementById('tblC');t.innerHTML='';
+  for(let i=0;i<team;i++)t.insertAdjacentHTML('beforeend',`<tr><td>${LET[i]}</td><td style="white-space:nowrap">${fmtM(P.targ[i].r)}</td><td><input type="text" style="width:5.5rem" aria-label="Launch speed for ${LET[i]} in meters per second"></td></tr>`);
+  tries=0;document.getElementById('tries').textContent=0;trajs=null;document.getElementById('resC').innerHTML='';drawC(0);
+}
+function drawC(frac){
+  const c=fit(cvC),k=scaleC();backdrop(c,k,'Mystery planet');
+  P.targ.slice(0,team).forEach(s=>{c.setLineDash([5,6]);c.beginPath();c.arc(250,250,s.r*k,0,7);c.strokeStyle='#4a8ae066';c.lineWidth=1.2;c.stroke();c.setLineDash([])});
+  if(!trajs){P.targ.slice(0,team).forEach((s,i)=>{const a=i*Math.PI/2;shape(c,i,250+s.r*k*Math.cos(a),250-s.r*k*Math.sin(a),6,'#9aa6bd')});return}
+  trajs.forEach((tr,i)=>{const n=Math.max(1,Math.floor(tr.pts.length*frac));c.beginPath();
+    for(let j=0;j<n;j++){const[x,y]=tr.pts[j];j?c.lineTo(250+x*k,250-y*k):c.moveTo(250+x*k,250-y*k)}
+    c.strokeStyle=tr.ok?'#f2a23a':'#ecebe699';c.lineWidth=1.8;c.stroke();const[x,y]=tr.pts[n-1];
+    if(Math.abs(x)*k<260&&Math.abs(y)*k<260){shape(c,i,250+x*k,250-y*k,6,'#ecebe6');
+      c.font='700 13px "Barlow Semi Condensed",sans-serif';c.fillStyle='#ecebe6';c.textAlign='left';c.fillText(LET[i],250+x*k+10,250-y*k-8)}});
+}
+function fly(i,v){
+  const s=P.targ[i],GM=G*P.M,a0=i*Math.PI/2;let x=s.r*Math.cos(a0),y=s.r*Math.sin(a0),vx=-v*Math.sin(a0),vy=v*Math.cos(a0);
+  const tEnd=2.2*P.targ[3].T,dt=s.T/2000;let t=0,rmin=s.r,rmax=s.r,status='ok',pts=[[x,y]];
+  const acc=(x,y)=>{const r=Math.hypot(x,y),q=-GM/(r*r*r);return[q*x,q*y]};let[ax,ay]=acc(x,y);
+  const every=Math.max(1,Math.round(tEnd/dt/1500));let step=0;
+  while(t<tEnd){x+=vx*dt+.5*ax*dt*dt;y+=vy*dt+.5*ay*dt*dt;const[nx,ny]=acc(x,y);vx+=.5*(ax+nx)*dt;vy+=.5*(ay+ny)*dt;ax=nx;ay=ny;t+=dt;
+    const r=Math.hypot(x,y);rmin=Math.min(rmin,r);rmax=Math.max(rmax,r);if(++step%every===0)pts.push([x,y]);
+    if(r<=P.R){status='crash';break} if(r>3*s.r){status='escape';break}}
+  pts.push([x,y]);
+  const ok=status==='ok'&&rmin>=s.r*.90&&rmax<=s.r*1.10;
+  return{pts,rmin,rmax,status,ok,fast:v>s.v};
+}
+document.getElementById('launch').onclick=()=>{
+  const ins=[...document.querySelectorAll('#tblC input')],vs=ins.map(i=>parseNum(i.value)),res=document.getElementById('resC');
+  if(vs.some(v=>!isFinite(v)||v<=0)){res.textContent='Enter a speed for every launch first.';return}
+  tries++;document.getElementById('tries').textContent=tries;trajs=vs.map((v,i)=>fly(i,v));
+  cancelAnimationFrame(animC);const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:9000;
+  res.innerHTML='';
+  const done=()=>{const lines=trajs.map((tr,i)=>{
+      if(tr.ok)return `✓ ${LET[i]}: stable orbit. Stayed between ${fmtM(tr.rmin)} and ${fmtM(tr.rmax)}.`;
+      if(tr.status==='crash')return `✗ ${LET[i]}: crashed into the planet.`;
+      if(tr.status==='escape')return `✗ ${LET[i]}: escaped the planet's gravity.`;
+      return `✗ ${LET[i]}: off target. Its orbit ranged from ${fmtM(tr.rmin)} to ${fmtM(tr.rmax)}.`});
+    const all=trajs.every(t=>t.ok);
+    res.innerHTML=`<div class="panel"><p style="margin-top:0"><b>${all?'MISSION SUCCESS. The whole constellation is in orbit.':'MISSION NOT COMPLETE. Fix the failed launches and try again.'}</b></p>${lines.map(l=>`<p style="margin:.25rem 0">${l}</p>`).join('')}</div>`};
+  const step=now=>{const f=dur?Math.min(1,(now-t0)/dur):1;drawC(f);if(f<1)animC=requestAnimationFrame(step);else done()};requestAnimationFrame(step);
+};
+
+/* ---------- setup ---------- */
+function setTeam(){team=+document.getElementById('size').value;const sel=document.getElementById('mine');[...sel.options].forEach((o,i)=>o.disabled=i>=team);if(sel.selectedIndex>=team)sel.selectedIndex=0}
+document.getElementById('size').onchange=setTeam;
+document.getElementById('start').onclick=()=>{
+  const code=document.getElementById('code').value;const fb=document.getElementById('setup-fb');
+  if(code.trim().length<3){fb.textContent='Enter the team code from your teacher (at least 3 letters).';return}
+  setTeam();P=build(code);mine=document.getElementById('mine').selectedIndex;
+  fb.textContent=`Mission ${P.code} loaded for satellite ${LET[mine]}.`;
+  document.getElementById('mission').classList.remove('hidden');
+  const s=P.sats[mine];document.getElementById('mineA').innerHTML=`Your satellite: <b>${LET[mine]}</b><br>Orbit radius r = <b>${fmtM(s.r)}</b>`;
+  tA=0;marks=[];renderLog();playA=false;document.getElementById('playA').textContent='Play';
+  drawA();buildB();buildC();
+};
+addEventListener('resize',()=>{if(P){drawA();drawC(trajs?1:0);drawGraphs(lastG)}});
+
+/* ---------- teacher key: add #key to the end of the URL ---------- */
+if(location.hash==='#key'){document.getElementById('keypanel').classList.remove('hidden');
+  document.getElementById('kgo').onclick=()=>{const K=build(document.getElementById('kcode').value);
+    document.getElementById('kout').innerHTML=`<p>Planet mass M = <b>${fmt(K.M)} kg</b> · planet radius ${fmtM(K.R)}</p>
+    <div class="tbl"><table><tr><th>Sat</th><th>Part A r</th><th>T (h)</th><th>T (s)</th><th>v (m/s)</th><th>a (m/s²)</th><th>Part C target r</th><th>Launch v (m/s)</th></tr>
+    ${K.sats.map((s,i)=>`<tr><td>${LET[i]}</td><td>${fmtM(s.r)}</td><td>${(s.T/3600).toFixed(2)}</td><td>${fmt(s.T)}</td><td>${fmt(s.v)}</td><td>${(s.v*s.v/s.r).toFixed(2)}</td><td>${fmtM(K.targ[i].r)}</td><td>${fmt(K.targ[i].v)}</td></tr>`).join('')}</table></div>
+    <p>Stable window for each launch: about ±2.4% of the listed speed. A Part B mass that is 5% off moves the launch speed about 2.5%, right at the edge. T²/r³ = ${fmt(4*Math.PI**2/(G*K.M))} s²/m³ for every satellite. Slope of the a vs 1/r² line = GM = ${fmt(G*K.M)} m³/s².</p>
+    <h3>50-minute plan</h3>
+    <div class="tbl"><table><tr><th>Time</th><th>Part</th><th>What to watch for</th></tr>
+      <tr><td>0–5</td><td>Setup</td><td>Same code on every device, a different letter for each student.</td></tr>
+      <tr><td>5–20</td><td>Part A</td><td>Students timing only 1 orbit. T left in hours. v not squared in a or M.</td></tr>
+      <tr><td>20–28</td><td>Part B</td><td>Ask each team: which graph is straight, and what does that mean? A point off the line usually means a math error.</td></tr>
+      <tr><td>28–43</td><td>Part C</td><td>Teammate check before each launch. Students using a Part A radius instead of the new target radius.</td></tr>
+      <tr><td>43–50</td><td>Debrief</td><td>Debrief 1 is the inverse-square evidence for P.5H. Collect it as the exit check.</td></tr>
+    </table></div>`}}
+</script>
+</body>
+</html>
